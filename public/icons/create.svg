@@ -1,0 +1,19 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="createGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#10B981;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#059669;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background circle -->
+  <circle cx="24" cy="24" r="20" fill="url(#createGradient)" stroke="white" stroke-width="2"/>
+  
+  <!-- Plus sign -->
+  <line x1="24" y1="12" x2="24" y2="36" stroke="white" stroke-width="3" stroke-linecap="round"/>
+  <line x1="12" y1="24" x2="36" y2="24" stroke="white" stroke-width="3" stroke-linecap="round"/>
+  
+  <!-- Small room/door icon -->
+  <rect x="18" y="30" width="12" height="8" rx="1" fill="white" opacity="0.3"/>
+  <rect x="20" y="32" width="2" height="4" fill="url(#createGradient)"/>
+</svg>

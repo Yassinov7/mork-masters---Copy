@@ -1,0 +1,324 @@
+1) ملخّص سريع للمنتج
+
+لعبة ورق دورية 4 لاعبين (2v2). هدف الفريق: تجميع جاكات وتسلسلات للوصول إلى 2010 نقطة. خاصية مميزة: المورك (حزمة 11 ورقة تُمنح عند استيفاء شروط). MVP: تطبيق mobile-first PWA مبني بـ Next.js 15.3+ (TypeScript)، مع مسار انتقال إلى React Native لاحقاً.
+
+2) ملخص قواعد اللعبة (موجز ومرجع للمطورين)
+إعداد الورق
+
+2 رزمة (52×2) + 4 جوكر = 108 بطاقة.
+
+تُنزع 22 بطاقة كـموركات (مجموعتان × 11).
+
+تُوزّع 13 بطاقة لكل لاعب، عشوائيًا ومغطاة. الباقي = رزمة السحب. تُكشف بطاقة واحدة لتكوين الكومة المكشوفة.
+
+التجميعات (جاكات)
+
+Sequence 7 same-suit = 200 pts.
+
+Full sequence 14 same-suit = 400 pts.
+
+Seven-of-2s = 400 pts (إضافة جوكر واحد أو أكثر → تتحول إلى 200).
+
+أي 2 أو Joker داخل تسلسل عادي → التحويل إلى 100 pts لذلك التجميعة.
+
+يمكن الإضافة على جاكات الفريق نفسه لاحقًا. الفريق الخصم لا يستطيع التعديل على جاكات الفريق الآخر. كل أوراق الطاولة مكشوفة.
+
+المورك (Morak)
+
+شرط أول مورك: فريق يملك ≥ 200 pts (تجميعة كاملة).
+
+شرط ثاني مورك: فريق يملك ≥ 400 pts (مع التحقق أن 200 كانت سليمة بدون 2 أو Joker).
+
+رفع المورك يتطلب أنهاء يد اللاعب (hand empty) كجاكات أو إضافات.
+
+للمورك الأول: إذا أنهى اليد يأخذ المورك ويلعبه فورًا؛ إذا أنهى برمي ورقة أخيرة يأخذ المورك ولكنه لا يستطيع اللعب به حتى دوره القادم.
+
+للمورك الثاني: لا يسمح برمي؛ يجب إنهاء اليد وإلا لا يُمنح المورك.
+
+إنهاء الجولة / اللعبة
+
+شرط إنهاء جولة فوري: فريق يصل ≥ 600 pts ويُنهي يد أحد لاعبيه (كجاكات أو برمي آخر ورقة إذا بقيت ورقة واحدة).
+
+حالة نفاد رزمة السحب → الجولة تنتهي وتُحسب النقاط.
+
+إذا كلا الفريقين لم يرفع مورك طوال الجولة → تُعاد الجولة من الصفر (لا نقاط).
+
+العد النهائي (قيمة الأوراق في اليد)
+
+3–6 = 0.5 each
+
+7–(10,J,Q,K) = 1 each
+
+Ace (1) = 1.5
+
+2 = 2
+
+Joker = 3
+
+هدف الفوز
+
+الاستمرار حتى يصل فريق واحد إلى ≥ 2010 pts. الفريق الذي يصل أولًا يفوز.
+
+3) ميكانيزم اللعب (Game Mechanism — مختصر عملي)
+
+لعبة turn-based. كل لاعب في دوره يرسل intent إلى الخادم: draw(deck|discard), discard(cardId), playMeld(cards[]), addToMeld(meldId,cards), takeMorak, endTurn.
+
+الخادم هو المصدر الوحيد للحقيقة (authoritative). يتلقى intent → validate → يطبق تغيير الحالة → يبث diff للغرفة.
+
+حالات حرجة مُدارة بصرامة: ownership of cards, meld validation, morak rules, endRound conditions.
+
+عمليات مستوى الذروة:
+
+Empty-hand detection → trigger morak eligibility.
+
+Deck empty → trigger round finalizer.
+
+Both teams no morak → reset round.
+
+4) FSM نصّي (حالات رئيسية وانتقالات)
+
+حالات عامة للـRoom/Game:
+
+waiting (players join)
+
+ready (game ready to start)
+
+dealing (shuffle + deal + reveal)
+
+playing (normal turn loop)
+
+subflow per player: awaiting_action → validating_action → action_applied → next_player
+
+morak_pending (player emptied hand and morak available; server awaits takeMorak intent or auto-grant per rule)
+
+round_end (scoring)
+
+reset_round (both teams no morak)
+
+game_over (team ≥ 2010)
+
+انتقالات رئيسية:
+
+playing -> morak_pending when player empties hand and teamScore≥200/400 per rules.
+
+morak_pending -> playing when morak applied and cards added to hand (or if player discarded last card then morak granted but cannot play until next turn).
+
+playing -> round_end when deck empty or team reached 600 and proper end condition satisfied.
+
+round_end -> reset_round if neither team raised morak during round.
+
+round_end -> game_over if a team reached total ≥2010.
+
+5) محرك اللعبة (Game Engine) — تصميم وظيفي ومكونات
+
+Pure core module (TS): وظائف pure تستقبل (GameState, Intent) وتُرجع { newState, events } أو خطأ. يسهل الاختبار برمجيًا.
+
+موديولات:
+
+Deck: generate two decks + jokers, seedable shuffle. expose draw/pop.
+
+Meld validator: detect sequences (length≥7), full 14, seven-of-2s, joker/2 handling and score category (200/400/100).
+
+Implement backtracking for Joker placements.
+
+Score calc: teamScoreFromMelds, handPenalty.
+
+Morak manager: check eligibility, enforce rules (first vs second morak behavior).
+
+Turn manager: enforce turn order, timeout, action atomicity.
+
+Round finalizer: compute final scoring, apply special cases (800/1200 rules), update totals, persist results.
+
+All core functions deterministic. No IO in core.
+
+6) نماذج البيانات (TypeScript — مرجع للفريق)
+type Suit = 'S'|'H'|'D'|'C'|'JOKER';
+type Card = { id: string; suit: Suit; rank?: number }; // rank 1..13
+type Meld = { id: string; ownerTeam: 0|1; cards: Card[]; scoreType: '200'|'400'|'100' };
+type Player = {
+  id: string;
+  userId?: string;
+  hand: Card[];
+  melds: Meld[]; // melds they placed (team-visible)
+  teamId: 0|1;
+  totalScore: number; // accumulated across rounds
+};
+type GameState = {
+  id: string;
+  players: Player[]; // 4 players
+  drawPileCount: number;
+  drawPile?: Card[]; // optional if storing whole deck
+  discardPile: Card[];
+  morakPiles: Card[][]; // two piles [11,11]
+  currentPlayerIdx: number;
+  phase: 'waiting'|'playing'|'morak_pending'|'round_end'|'game_over';
+  roundMeta: {
+    teamScores: [number, number];
+    morakRaised: [boolean, boolean];
+    eventLog: GameEvent[];
+  };
+};
+
+7) واجهة الـRealtime (Socket events) — مرجع API
+
+Client → Server
+
+room.create() → returns {roomCode, sessionId}
+
+room.join({roomCode})
+
+game.start()
+
+intent.draw({from:'deck'|'discard'})
+
+intent.discard({cardId})
+
+intent.playMeld({cards:[cardId...]})
+
+intent.addToMeld({meldId, cards:[cardId...]})
+
+intent.takeMorak() // server validates eligibility
+
+intent.endTurn()
+
+Server → Clients
+
+state.update({diff}) (minimal patch)
+
+action.result({ok, errCode, message})
+
+player.notify({type, payload}) // e.g., "you can take morak"
+
+game.over({results})
+
+التحقق دوماً على السيرفر. لا ثقة بأي إدخال من العميل.
+
+8) UI/UX — Mobile-First (تصميم مطبّق للفريق المصمم والمطور)
+
+قواعد تصميم أساسية
+
+Screen sizes: تصميم بدءًا من 360×800 px. Responsive لـtablet/desktop.
+
+Touch targets ≥ 44px.
+
+Use gestures: drag-and-drop للبطاقات، tap للـdiscard، long-press لعرض تفاصيل البطاقة.
+
+شاشات رئيسية
+
+Lobby: create/join room, room code, players list, ready button.
+
+Game Table (mobile-first layout):
+
+Bottom: player's hand (horizontal scroll, large cards).
+
+Center: Table area with:
+
+Middle: discard pile (stack) and revealed top card.
+
+Team meld rails: left/right top for team melds (visible, locked per team).
+
+Top: opponents (compact avatars with card counts).
+
+Floating controls: draw deck button, take discard button, raise morak button (enabled when eligible).
+
+HUD: team scores, morak status, timer bar for turn.
+
+UX rules
+
+Immediate local optimistic UI for draw/discard but show pending spinner until server ack.
+
+Clear affordance when player can take morak: modal with consequences (play now vs wait).
+
+Disable interactions for opponent melds (visual dim).
+
+In-game toast for key events: "Team A reached 200 — Morak available".
+
+Accessibility
+
+Large fonts, color contrast, support RTL Arabic text.
+
+9) تفاصيل تنفيذية وخيارات بنية تحتية (mobile-based)
+
+Frontend: Next.js 15.3+ (PWA, mobile-first). Share business logic as a TS package for later React Native usage.
+
+Realtime: Socket.IO initially. Option: use Supabase Realtime for faster POC, but authoritative server preferred for anti-cheat.
+
+Backend: Node.js + TypeScript (NestJS recommended for structure). Keep game engine as separate pure package used by backend.
+
+State store: Redis (in-memory authoritative for rooms) + periodic snapshot to Postgres.
+
+Deployment: Frontend on Vercel (PWA), backend on Fly.io / Railway (Docker). Use Redis managed instance.
+
+10) الأداء، اتساع النطاق، واعتبارات الأمان
+
+Each room ~ small memory; scale horizontally via Redis Pub/Sub and consistent hashing for room assignment.
+
+Use optimistic locking or Redis Lua for atomic transitions.
+
+TLS (wss). JWT auth tokens. Rate limit intents per connection.
+
+Audit log: append-only event log per round. Use for replay and fraud detection.
+
+11) اختبار شامل
+
+Unit tests: meld detection, morak rules, scoring.
+
+Property tests: fast-check to fuzz deck states and ensure invariants (total card counts, score monotonicity).
+
+Integration: simulate full room flows.
+
+E2E: Playwright mobile emulation for flows.
+
+Load testing: k6/simulate many rooms.
+
+12) Roadmap تنفيذ موجز (موبايل في المقدمة)
+
+Sprint 0 (1–2w): spec final, repo scaffolding, core TS package (engine pure).
+
+Sprint 1 (2w): Deck + Meld validator + unit tests + property tests.
+
+Sprint 2 (2w): Minimal Next.js PWA UI (mobile-first) + single-player vs bot.
+
+Sprint 3 (2w): Socket.IO backend + room create/join + authoritative sync (private rooms).
+
+Sprint 4 (2w): Morak flows, end-round logic, scoring, persistence to Postgres.
+
+Sprint 5 (2w): UX polish, testing, deploy staging. Begin React Native port plan.
+
+13) تقنيات ومهارات حديثة يجب أن يتعلمها مطوّر الويب بالفريق
+
+Advanced TypeScript patterns (TS types sharing between client/server).
+
+Property testing (fast-check).
+
+Seedable RNG & deterministic testing (seedrandom).
+
+Redis advanced patterns (Lua scripts, streams).
+
+uWebSockets.js (لتحسين WebSocket performance إن لزم).
+
+Edge functions + WebRTC DataChannels (اختيارات متقدمة لاحقاً).
+
+Playwright + CI pipelines.
+
+14) مخرجات قابلة للتسليم للفريق الآن
+
+Repo monorepo: /engine (pure TS), /server (Node+Socket.IO), /web (Next.js 15.3+ PWA).
+
+Core engine API (TS): applyIntent(state, intent) => { newState, events }.
+
+Spec للأحداث (Socket contracts) + واجهات TypeScript مشتركة.
+
+Mobile-first UI kit وموك-ups لصفحة الطاولة، lobby، modal morak.
+
+Test suite voorbeeld: unit + property tests for meld detection.
+
+15) إجراء فوري أنصح به الآن
+
+ابدأ بـ نسخة محرك قواعد خالصة (engine) في TypeScript مع property tests.
+
+أصنع PWA Next.js mobile-first بسيط يستهلك الـengine محليًا كـmock.
+
+أضف Socket.IO ونشر backend صغير مع Redis.
+
+شغّل 3–5 جلسات اختبار مع الفريق وراجع edge cases.

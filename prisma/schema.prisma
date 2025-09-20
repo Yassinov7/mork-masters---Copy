@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Room model
+model Room {
+  id        String   @id @default(uuid())
+  name      String
+  status    String   // "waiting", "playing", "finished"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  players   Player[]
+  gameState GameState?
+}
+
+// Player model
+model Player {
+  id        String   @id @default(uuid())
+  name      String
+  team      String   // "A" or "B"
+  isHost    Boolean  @default(false)
+  roomId    String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// GameState model
+model GameState {
+  id          String   @id @default(uuid())
+  roomId      String   @unique
+  room        Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  deck        String   // JSON string of cards
+  hands       String   // JSON string of player hands
+  discardPile String   // JSON string of discard pile
+  melds       String   // JSON string of melds
+  currentTurn String   // Player ID
+  scores      String   // JSON string of team scores
+  lastAction  String?  // JSON string of last action
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Card model (for reference, not stored directly)
+// type Card {
+//   suit: String
+//   rank: String
+// }
+
+// Meld model (for reference, not stored directly)
+// type Meld {
+//   id: String
+//   cards: Card[]
+//   type: String // "run", "set", "mork"
+//   playerId: String
+//   teamId: String // "A" or "B"
+// }

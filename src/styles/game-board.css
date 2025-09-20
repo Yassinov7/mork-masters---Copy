@@ -1,0 +1,166 @@
+/* Game board specific CSS styles */
+
+.game-board {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100vh;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+}
+
+/* Scoreboard */
+.scoreboard {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--spacing-md);
+  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: var(--border-radius-md);
+}
+
+.score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--spacing-md);
+  border-radius: var(--border-radius-sm);
+  min-width: 150px;
+}
+
+.score.team-a {
+  background-color: rgba(30, 136, 229, 0.2);
+  border: 1px solid var(--color-team-a);
+}
+
+.score.team-b {
+  background-color: rgba(126, 87, 194, 0.2);
+  border: 1px solid var(--color-team-b);
+}
+
+.score h3 {
+  margin-bottom: var(--spacing-xs);
+}
+
+.score p {
+  font-size: var(--font-size-xl);
+  font-weight: bold;
+  margin: 0;
+}
+
+/* Game area */
+.game-area {
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  gap: var(--spacing-md);
+  height: 100%;
+}
+
+/* Meld areas */
+.meld-area {
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  background-color: rgba(255, 255, 255, 0.02);
+  overflow-x: auto;
+}
+
+.meld-area.team-a {
+  border-color: var(--color-team-a);
+}
+
+.meld-area.team-b {
+  border-color: var(--color-team-b);
+}
+
+.meld-area h3 {
+  margin-bottom: var(--spacing-md);
+}
+
+.melds-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+/* Center area */
+.center-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background-color: rgba(255, 255, 255, 0.03);
+  border-radius: var(--border-radius-md);
+}
+
+.piles {
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-xl);
+}
+
+.turn-indicator {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: var(--border-radius-sm);
+  font-weight: bold;
+}
+
+.action-buttons {
+  display: flex;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-md);
+}
+
+/* Player hand */
+.player-hand-container {
+  padding: var(--spacing-md);
+  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: var(--border-radius-md);
+}
+
+.player-hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  justify-content: center;
+  padding: var(--spacing-md);
+  min-height: 160px;
+  overflow-x: auto;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .game-board {
+    height: auto;
+    min-height: 100vh;
+  }
+  
+  .scoreboard {
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+  
+  .score {
+    width: 100%;
+  }
+  
+  .game-area {
+    grid-template-rows: auto auto auto;
+  }
+  
+  .piles {
+    gap: var(--spacing-md);
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+    width: 100%;
+  }
+  
+  .action-buttons button {
+    width: 100%;
+  }
+}

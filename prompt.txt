@@ -1,0 +1,135 @@
+You are Trae IDE. Build a fullstack multiplayer card game project called **Mork Masters**.  
+It must follow the exact rules and logic described below.  
+Focus on complete backend logic first, then integrate with a simplified frontend UI.
+
+-----------------------------------------------------
+### 1. Tech stack
+- Framework: Next.js (App Router).  
+- Database: Prisma + SQLite for prototyping.  
+- Realtime: WebSocket or Socket.io.  
+- Styling: Pure CSS only (no Tailwind, no external frameworks).  
+- Code separation:  
+  - `/lib/gameLogic.ts` → All rules and scoring logic.  
+  - `/api/room/[id]/...` → API routes for room join/leave/update.  
+  - `/components/...` → UI components (Card, PlayerHand, MeldBoard, DiscardPile, Scoreboard, etc.).  
+
+-----------------------------------------------------
+### 2. Game setup and structure
+- Game is played by 2 teams (2 players per team, total 4 players per room).  
+- Each game uses 2 decks of cards + 4 Jokers.  
+- Shuffle all cards.  
+- Deal 13 cards to each player.  
+- After dealing:  
+  - Take 22 cards aside: 11 + 11 = "Mork".  
+  - Remaining cards form the draw pile.  
+  - Reveal the top card of the draw pile as the first face-up card (discard pile).  
+
+-----------------------------------------------------
+### 3. Player actions per turn
+On each turn, a player must choose exactly one action:  
+1. **Draw from draw pile** → then discard one card face-up.  
+2. **Take the entire face-up pile** → but must leave 1 card behind.  
+3. **Pass** → only allowed if face-up pile has 1 card and the player holds its duplicate.  
+
+-----------------------------------------------------
+### 4. Melds and sets (core gameplay)
+- Goal: build melds (sequences or groups) to score points and eventually raise Mork.  
+- Rules for melds:  
+  - Minimum meld = 3 cards.  
+  - Valid melds:  
+    - Sequence of ≥3 consecutive cards, same suit.  
+    - Group of ≥3 identical ranks.  
+  - Wildcards: Joker and card “2” can substitute for any missing card.  
+
+- Meld scoring:  
+  - Normal 7-card meld = 200 points.  
+  - 7-card meld with Joker/2 used = 100 points.  
+  - Extended meld of 14 cards = 400 points.  
+
+-----------------------------------------------------
+### 5. Mork rules
+- First Mork requires 200 points meld.  
+- Second Mork (same team) requires 400.  
+- Raise Mork by laying down all valid melds.  
+- If 1 card left in hand, must discard it and wait until next turn to complete.  
+
+-----------------------------------------------------
+### 6. Ending a round
+- Round ends when:  
+  1. A player plays all cards.  
+  2. Draw pile is exhausted.  
+
+- Conditions:  
+  - Ending requires 600 points.  
+  - If one team raised Mork and the other has no 200 meld → 800 points vs 0.  
+  - Double Mork + end = 1210 points.  
+  - If opponent didn’t raise Mork → -100 penalty.  
+  - If a team ends game themselves → +100 bonus.  
+  - If no Mork → restart round.  
+
+-----------------------------------------------------
+### 7. Scoring leftover cards
+At round end:  
+- 3–6 → 5 points.  
+- 7–K → 10 points.  
+- Ace → 15.  
+- 2 → 20.  
+- Joker → 30.  
+
+-----------------------------------------------------
+### 8. Total game win condition
+- Game ends when a team reaches 2010 points.  
+
+-----------------------------------------------------
+### 9. Frontend (UI requirements)
+- Pages:  
+  - `/` → Landing page: “Create Room” or “Join Room”.  
+  - `/room/[id]` → Game board.  
+
+- Game board UI must display:  
+  - Player’s own hand at the bottom (cards visible).  
+  - Center area:  
+    - Draw pile (face-down).  
+    - Discard pile (face-up).  
+  - Team meld boards:  
+    - Show team A melds on left.  
+    - Show team B melds on right.  
+  - Scoreboard (top area):  
+    - Points per team.  
+    - Melds count.  
+  - Buttons for actions: **Draw**, **Take pile**, **Discard**, **Pass**, **Declare Mork**, **End Game**.  
+
+> **Note**: Do NOT render other players’ hands. Only show the current player’s hand, the discard pile, and team meld boards.  
+
+-----------------------------------------------------
+### 10. Visual style (pure CSS only)
+- Background: #1E1E2E (dark navy).  
+- Card design:  
+  - Base: white background, gray border.  
+  - Jokers: gradient red (#FF4D4D) → black.  
+  - Wildcard “2”: highlight border with gold.  
+- Buttons:  
+  - Primary: #4CAF50 (green), hover #388E3C.  
+  - Secondary: #2196F3 (blue), hover #1976D2.  
+- Text: white (#FFFFFF).  
+- Fonts: system default sans-serif.  
+
+-----------------------------------------------------
+### 11. Multiplayer and realtime
+- Room supports exactly 4 players.  
+- WebSocket for realtime sync:  
+  - Turns, card draws, discards, melds, scoring.  
+- Backend authoritative, frontend only reflects state.  
+
+-----------------------------------------------------
+### 12. Code quality
+- Modular code with comments.  
+- Backend enforces rules.  
+- UI minimal but functional.  
+- Ready for future expansion.  
+
+-----------------------------------------------------
+Deliver a production-ready Next.js project scaffold with:
+- Full backend game rules and scoring.  
+- Realtime multiplayer rooms.  
+- Simplified frontend showing only player hand, discard/draw piles, team melds, and scoreboard.  

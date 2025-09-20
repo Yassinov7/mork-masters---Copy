@@ -1,0 +1,32 @@
+<svg width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="cardGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFD700;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#FF6B6B;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#4ECDC4;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background circle -->
+  <circle cx="48" cy="48" r="44" fill="url(#cardGradient)" stroke="white" stroke-width="4"/>
+  
+  <!-- Card 1 -->
+  <rect x="20" y="25" width="20" height="28" rx="3" fill="white" stroke="#333" stroke-width="1.5"/>
+  <text x="30" y="35" text-anchor="middle" fill="#E53E3E" font-family="serif" font-size="8" font-weight="bold">A</text>
+  <text x="30" y="45" text-anchor="middle" fill="#E53E3E" font-size="10">♥</text>
+  
+  <!-- Card 2 -->
+  <rect x="38" y="20" width="20" height="28" rx="3" fill="white" stroke="#333" stroke-width="1.5"/>
+  <text x="48" y="30" text-anchor="middle" fill="#2D3748" font-family="serif" font-size="8" font-weight="bold">K</text>
+  <text x="48" y="40" text-anchor="middle" fill="#2D3748" font-size="10">♠</text>
+  
+  <!-- Card 3 -->
+  <rect x="56" y="25" width="20" height="28" rx="3" fill="white" stroke="#333" stroke-width="1.5"/>
+  <text x="66" y="35" text-anchor="middle" fill="#E53E3E" font-family="serif" font-size="8" font-weight="bold">Q</text>
+  <text x="66" y="45" text-anchor="middle" fill="#E53E3E" font-size="10">♦</text>
+  
+  <!-- Card 4 (bottom) -->
+  <rect x="38" y="48" width="20" height="28" rx="3" fill="white" stroke="#333" stroke-width="1.5"/>
+  <text x="48" y="58" text-anchor="middle" fill="#2D3748" font-family="serif" font-size="8" font-weight="bold">J</text>
+  <text x="48" y="68" text-anchor="middle" fill="#2D3748" font-size="10">♣</text>
+</svg>
